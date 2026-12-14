@@ -1,0 +1,720 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\Kzero}{\mathcal{K}_0}
+\newcommand{\Keven}{\mathcal{K}_e}
+\newcommand{\Bbox}{\mathcal{B}_e}
+\newcommand{\eps}{\varepsilon}
+
+\title{Complete Planar Resolution and All-Dimension Phase Classification\\
+for the Brunn-Minkowski Inequality for $L_p$ Surface Area}
+
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a convex body $K \subset \R^n$ containing the origin in its interior and $p \in \R$, Lutwak's total $L_p$ surface area is defined by
+\[
+S_p(K) = \int_{\Sph^{n-1}} h_K(u)^{1-p}\,dS_K(u),
+\]
+where $h_K$ is the support function and $S_K$ is the surface area measure of $K$. The Brunn-Minkowski inequality for $L_p$ surface area asks whether
+\[
+S_p(K + L)^{\frac{1}{n-p}} \ge S_p(K)^{\frac{1}{n-p}} + S_p(L)^{\frac{1}{n-p}}
+\]
+holds for $p \in [0, 1]$ (posed as Problem~1.3 in the AIM problem list \emph{Symmetry and Convexity in Geometric Inequalities} by B\"or\"oczky, Livshyts, and Werner). We deliver a complete planar resolution, an explicit quantitative $L^2$ stability theorem, and an all-dimension phase classification across four natural classes of convex bodies:
+\begin{enumerate}
+\item \textbf{Origin-symmetric planar bodies ($\Keven^2$, all $p \in [0, 1]$).} We prove the inequality globally for every $p \in [0, 1]$ and all $K, L \in \Keven^2$, together with a scale-invariant quantitative $L^2$ stability bound that survives smooth approximation and characterizes equality for $p \in [0, 1)$ as positive homothety $L = \lambda K$ without any smoothness assumptions. The proof combines two overlapping analytic regimes for the second variation: a Liouville completing-the-square and Wirtinger bound on $[0, 4\sqrt{3}-6]$ and a diameter-normalized Picone inequality on $[2 - 4/\pi, 1]$, overlapping on an interval of width exceeding $1/5$.
+\item \textbf{General origin-containing bodies ($\Kzero^n$, all $n \ge 2$).} We refute the inequality for every $n \ge 2$ and every $p \in (0, 1)$: even Minkowski symmetrization $S_p((K - K)/2) \ge S_p(K)$ fails. Consequently, the inequality holds on $\Kzero^n$ if and only if $p \in \{0, 1\}$. We give both an analytic odd-perturbation proof on thin ellipses for all $p \in (0, 1)$ (lifted to all $n \ge 3$ by cylinders $K \times [-R, R]^{n-2}$ as $R \to \infty$) and explicit rational-vertex Pythagorean $6$-gon and hexagonal prism counterexamples.
+\item \textbf{Axis-aligned origin-symmetric boxes ($\Bbox^n$, all $n \ge 2$).} We prove that the inequality holds on $\Bbox^n$ if and only if $p \in [-2, 1]$, with strict inequality away from dilates for $p \in [-2, 1)$ and for $p = 1, n \ge 3$, via an exact matrix-determinant-lemma factorization of the log-Hessian.
+\item \textbf{Origin-symmetric bodies outside $[0, 1]$ ($\Keven^n$, all $n \ge 2$).} We refute the inequality on $\Keven^n$ for every $n \ge 2$ and every $p \in (-\infty, 0) \cup (1, n)$. For $p < 0$, a disjoint-support two-mode construction (tip tent plus bulk cosine mode) on thin ellipses produces a two-dimensional strictly unstable subspace and lifts to all $n \ge 3$ via thin cylinders $K_\pm \times [-R, R]^{n-2}$ as $R \to 0^+$. In particular, the inequality holds on $\Keven^2$ if and only if $p \in [0, 1]$.
+\end{enumerate}
+The remaining open case of the problem is thus isolated precisely to general origin-symmetric bodies in $\Keven^n$ for $n \ge 3$ and $p \in (0, 1)$ beyond axis-aligned boxes. All algebraic identities, rational witnesses, FLINT-Arb interval enclosures, $50$-digit checks, and Lean~4.36.0 \texttt{Init}-only formal proofs are archived in a public MIT-licensed repository.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\Kzero^n$ denote the class of convex bodies (compact convex sets with nonempty interior) in $\R^n$ containing the origin in their interior, let $\Keven^n \subset \Kzero^n$ be the subclass of origin-symmetric convex bodies ($K = -K$), and let $\Bbox^n \subset \Keven^n$ be the subclass of axis-aligned origin-symmetric boxes $\prod_{i=1}^n [-a_i, a_i]$ with $a_i > 0$. For $K \in \Kzero^n$, let $h_K(u) = \max_{x \in K} \langle x, u \rangle$ ($u \in \Sph^{n-1}$) be its support function and let $S_K = S_{n-1}(K, \cdot)$ be its surface area measure on $\Sph^{n-1}$ (see Schneider~\cite{Schneider2014}).
+
+In his foundational work on the Brunn-Minkowski-Firey theory~\cite{Lutwak1993}, Lutwak introduced for every $p \in \R$ the $L_p$ surface area measure $dS_p(K, u) = h_K(u)^{1-p}\,dS_K(u)$ and the total $L_p$ surface area
+\begin{equation}\label{eq:Sp-def}
+S_p(K) := \int_{\Sph^{n-1}} h_K(u)^{1-p}\,dS_K(u).
+\end{equation}
+The functional $S_p$ is positively homogeneous of degree $n - p$: $S_p(\lambda K) = \lambda^{n-p} S_p(K)$ for all $\lambda > 0$. At the two classical endpoints $p = 0$ and $p = 1$, we recover
+\[
+S_0(K) = \int_{\Sph^{n-1}} h_K(u)\,dS_K(u) = n |K|
+\qquad\text{and}\qquad
+S_1(K) = \int_{\Sph^{n-1}} dS_K(u) = S(K),
+\]
+where $|K|$ is the $n$-dimensional volume and $S(K)$ is the ordinary surface area. At both endpoints $p \in \{0, 1\}$, the functional $S_p(K)^{1/(n-p)}$ is concave with respect to Minkowski addition on all of $\Kzero^n$: for $p = 0$ this is the classical Brunn-Minkowski inequality for volume, and for $p = 1$ this is the Brunn-Minkowski inequality for surface area (which follows from the Aleksandrov-Fenchel inequality~\cite{Schneider2014}, and is an identity when $n = 2$).
+
+It is therefore natural to ask whether the intermediate functionals $S_p$ satisfy the corresponding Brunn-Minkowski inequality
+\begin{equation}\label{eq:Lp-BM}
+S_p(K + L)^{\frac{1}{n-p}} \ge S_p(K)^{\frac{1}{n-p}} + S_p(L)^{\frac{1}{n-p}}
+\end{equation}
+for $p \in (0, 1)$ (or for more general $p < n$). This question is posed explicitly as Problem~1.3 in the American Institute of Mathematics (AIM) problem list \emph{Symmetry and Convexity in Geometric Inequalities}~\cite{AIMProblemList}, organized by K.~J.~B\"or\"oczky, G.~Livshyts, and E.~M.~Werner, who ask whether~\eqref{eq:Lp-BM} holds for $p \in [0, 1]$ and highlight the role of origin symmetry. In contrast to the $L_p$-addition Brunn-Minkowski inequalities of Firey and Lutwak (where the $L_p$ Minkowski sum $K +_p L$ replaces $K + L$; see~\cite{Lutwak1993,Gardner2002}), inequality~\eqref{eq:Lp-BM} asks for concavity of $S_p^{1/(n-p)}$ under ordinary ($L_1$) Minkowski addition $K + L$, which is closely related to the log-Brunn-Minkowski program~\cite{BLYZ2012,KolesnikovMilman2022} and to geometric inequalities for $L_p$ surface area and $p$-capacities. Note that for $p \le 1$, since $1 - p \ge 0$, the functional $S_p$ extends continuously in the Hausdorff metric to all compact convex sets containing the origin.
+
+In this paper, we completely resolve~\eqref{eq:Lp-BM} in dimension $n = 2$ (both with and without origin symmetry, and for all $p < 2$), establish the exact sharp threshold $p \in [-2, 1]$ for axis-aligned origin-symmetric boxes in every dimension $n \ge 2$, and refute~\eqref{eq:Lp-BM} in every dimension $n \ge 2$ both on $\Kzero^n$ for all $p \in (0, 1)$ and on $\Keven^n$ for all $p \in (-\infty, 0) \cup (1, n)$. Table~\ref{tab:classification} summarizes the resulting phase portrait.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Complete phase classification of the Brunn-Minkowski inequality~\eqref{eq:Lp-BM} for $S_p$ ($p < n$).}
+\label{tab:classification}
+\vspace{0.5em}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Class of bodies & Dimension & Valid range of $p < n$ & Reference \\
+\midrule
+General $\Kzero^n$ & all $n \ge 2$ & $\{0, 1\}$ only & Theorem~\ref{thm:nonsym} \\
+Origin-symmetric $\Keven^2$ & $n = 2$ & $[0, 1]$ (sharp) & Theorems~\ref{thm:planar-sym}, \ref{thm:p-neg} \\
+Origin-symmetric boxes $\Bbox^n$ & all $n \ge 2$ & $[-2, 1]$ (sharp) & Theorem~\ref{thm:boxes} \\
+Origin-symmetric $\Keven^n$ & $n \ge 3$ & fails outside $[0, 1]$; holds at $\{0, 1\}$; & Theorems~\ref{thm:boxes}, \ref{thm:p-neg} \\
+ & & $(0, 1)$ open beyond $\Bbox^n$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We now state our four main theorems precisely. For $K, L \in \Keven^2$, denote the circumradius of $K$ by $R_K := \max_{\theta \in \Sph^1} h_K(\theta)$, let $R_{\max}(K, L) := \max(R_K, R_L)$, and define the scale-covariant $L^2$ projective distance between $h_K$ and $h_L$ by
+\begin{equation}\label{eq:Delta-def}
+\Delta(K, L)^2 := \min\left(\inf_{\alpha \in \R} \|h_L - \alpha h_K\|_{L^2(\Sph^1)}^2,\; \inf_{\beta \in \R} \|h_K - \beta h_L\|_{L^2(\Sph^1)}^2\right),
+\end{equation}
+where $\|f\|_{L^2(\Sph^1)}^2 = \int_0^{2\pi} f(\theta)^2\,d\theta$. Note that $\Delta(K, L) = 0$ if and only if $h_L = \alpha h_K$ for some $\alpha > 0$, i.e., $L = \alpha K$.
+
+\begin{theorem}[Global planar proof, quantitative $L^2$ stability, and non-smooth rigidity]\label{thm:planar-sym}
+For every $p \in [0, 1]$ and all $K, L \in \Keven^2$,
+\begin{equation}\label{eq:planar-stability}
+S_p(K + L)^{\frac{1}{2-p}} - S_p(K)^{\frac{1}{2-p}} - S_p(L)^{\frac{1}{2-p}}
+\;\ge\; \frac{1-p}{4(2-p)} (2\pi)^{-\frac{1-p}{2-p}} c_0(p)\, R_{\max}(K, L)^{-1}\, \Delta(K, L)^2,
+\end{equation}
+where
+\begin{equation}\label{eq:c0-def}
+c_0(p) := \max\left(\frac{12 - 12p - p^2}{2-p},\; \frac{4}{\pi} - (2 - p)\right) > \frac{1}{6} \qquad \text{for all } p \in [0, 1].
+\end{equation}
+In particular, \eqref{eq:Lp-BM} holds for every $p \in [0, 1]$ and all $K, L \in \Keven^2$ (and by continuity for degenerate origin-symmetric compact convex sets in $\R^2$). Moreover, for every $p \in [0, 1)$, equality holds in~\eqref{eq:Lp-BM} for $K, L \in \Keven^2$ if and only if $L = \lambda K$ for some $\lambda > 0$.
+\end{theorem}
+
+Note that the stability constant in~\eqref{eq:planar-stability} vanishes linearly as $p \to 1^-$, which is unavoidable because $S_1(K)$ is the planar perimeter and $S_1(K + L) = S_1(K) + S_1(L)$ identically for all planar convex bodies. Remarkably, the proof of Theorem~\ref{thm:planar-sym} requires no reflection symmetry of $K$ or $L$ (only origin symmetry $h(\theta + \pi) = h(\theta)$) and uses two completely elementary, overlapping second-variation bounds: a Liouville completing-the-square and Wirtinger estimate valid on $[0, p_1]$ with $p_1 = 4\sqrt{3} - 6 \approx 0.928203$, and a diameter-normalized Picone inequality valid on $[p_2, 1]$ with $p_2 = 2 - 4/\pi \approx 0.726760$, overlapping on $[p_2, p_1]$ of width exceeding $0.2014 > 1/5$.
+
+Our second theorem shows that origin symmetry is strictly necessary in every dimension $n \ge 2$ and for every interior exponent $p \in (0, 1)$: in fact, $S_p$ is not even quasiconcave under Minkowski symmetrization $K \mapsto (K - K)/2$.
+
+\begin{theorem}[Complete refutation on $\Kzero^n$ for all $n \ge 2$ and $p \in (0, 1)$]\label{thm:nonsym}
+For every dimension $n \ge 2$ and every $p \in (0, 1)$, there exists a convex body $K \in \Kzero^n$ (which may be chosen smooth and strictly convex, or as a rational polytope) such that
+\begin{equation}\label{eq:sym-fail}
+S_p\left(\frac{K - K}{2}\right) < S_p(K),
+\end{equation}
+and consequently
+\[
+S_p(K + (-K))^{\frac{1}{n-p}} < S_p(K)^{\frac{1}{n-p}} + S_p(-K)^{\frac{1}{n-p}}.
+\]
+Combining this with Theorem~\ref{thm:boxes} below (for $p \in (-\infty, -2) \cup (1, n)$) and Theorem~\ref{thm:p-neg} (for $p < 0$), inequality~\eqref{eq:Lp-BM} holds on $\Kzero^n$ if and only if $p \in \{0, 1\}$.
+\end{theorem}
+
+For concrete witnesses, we construct an explicit one-parameter family of rational-vertex Pythagorean $6$-gons in $\R^2$ and hexagonal prisms in $\R^n$; for instance, at $p = 1/2$ in $\R^2$, a rational $6$-gon built from the Pythagorean triple $(200, 9999, 10001)$ violates~\eqref{eq:Lp-BM} by more than $1.25\%$, with ratio $S_{1/2}(K - K)^{2/3} / (2 S_{1/2}(K)^{2/3}) \approx 0.987406$.
+
+Our third theorem determines the exact range of $p$ for axis-aligned origin-symmetric boxes in all dimensions $n \ge 2$. Interestingly, boxes obey a strictly wider stability interval $[-2, 1]$ than general origin-symmetric bodies.
+
+\begin{theorem}[Exact all-dimension classification on axis-aligned boxes]\label{thm:boxes}
+Let $n \ge 2$ and $p < n$. Inequality~\eqref{eq:Lp-BM} holds for all $K, L \in \Bbox^n$ if and only if $p \in [-2, 1]$. Moreover:
+\begin{enumerate}
+\item For $p \in [-2, 1)$, and for $p = 1$ with $n \ge 3$, equality holds in~\eqref{eq:Lp-BM} for $K, L \in \Bbox^n$ if and only if $L = \lambda K$ for some $\lambda > 0$.
+\item For every $p \in (-\infty, -2) \cup (1, n)$, inequality~\eqref{eq:Lp-BM} fails on $\Bbox^n$. In particular, for $K = [-2, 2] \times [-1, 1]$ and $L = [-1, 1] \times [-2, 2]$ in $\R^2$, exact violations occur at $p = -3$ ($1944 < 2304$) and at $p = 3/2$ ($192 < 144 + 64\sqrt{2}$).
+\end{enumerate}
+\end{theorem}
+
+Finally, we show that the extended range $[-2, 0)$ enjoyed by boxes is an artifact of axis-aligned polytopes: on general origin-symmetric bodies $\Keven^n$, inequality~\eqref{eq:Lp-BM} fails for every $p < 0$ in every dimension $n \ge 2$, matching the planar lower threshold $p = 0$ sharply.
+
+\begin{theorem}[{Complete refutation on $\Keven^n$ for all $n \ge 2$ and $p \notin [0, 1]$}]\label{thm:p-neg}
+For every dimension $n \ge 2$ and every $p \in (-\infty, 0) \cup (1, n)$, there exist smooth strictly convex origin-symmetric bodies $K_+, K_- \in \Keven^n$ violating~\eqref{eq:Lp-BM}. Specifically, for every $p < 0$ and every $n \ge 2$, there exist $K_+, K_- \in \Keven^n$ with
+\begin{equation}\label{eq:pneg-fail}
+S_p\left(\frac{K_+ + K_-}{2}\right) < \min\big(S_p(K_+), S_p(K_-)\big),
+\end{equation}
+which implies $S_p(K_+ + K_-)^{\frac{1}{n-p}} < S_p(K_+)^{\frac{1}{n-p}} + S_p(K_-)^{\frac{1}{n-p}}$. In particular, inequality~\eqref{eq:Lp-BM} holds on $\Keven^2$ if and only if $p \in [0, 1]$.
+\end{theorem}
+
+\paragraph{Organization.} Section~\ref{sec:variation} derives the exact planar first- and second-variation formulas and the $\psi$-form, Liouville, and curvature representations. Section~\ref{sec:planar-proof} proves Theorem~\ref{thm:planar-sym} (including Range~I, Range~II, quantitative $L^2$ stability, and non-smooth rigidity). Section~\ref{sec:nonsym} proves Theorem~\ref{thm:nonsym} analytically for all $p \in (0, 1)$ and constructs the explicit rational Pythagorean $6$-gons and prisms. Section~\ref{sec:boxes} proves Theorem~\ref{thm:boxes}. Section~\ref{sec:p-neg} proves Theorem~\ref{thm:p-neg} via the disjoint-support two-mode construction and small-$R$ cylindrical lift. Section~\ref{sec:verification} documents the five-layer computational and Lean~4.36.0 formal verification suite, and Section~\ref{sec:open} briefly discusses the remaining higher-dimensional open problem ($n \ge 3$, $p \in (0, 1)$, $\Keven^n$ beyond boxes).
+
+\section{Planar Variational Formulas and Exact Identities}\label{sec:variation}
+
+Let $C^\infty_+(\Sph^1)$ denote the cone of smooth $2\pi$-periodic functions $h : \R \to (0, \infty)$ such that $\rho(\theta) := h(\theta) + h''(\theta) > 0$ for all $\theta$. Each $h \in C^\infty_+(\Sph^1)$ is the support function of a smooth strictly convex body $K \in \Kzero^2$ with radius of curvature $\rho$, and $K \in \Keven^2$ if and only if $h$ is $\pi$-periodic: $h(\theta + \pi) = h(\theta)$. For $h \in C^\infty_+(\Sph^1)$ and any $p \in \R$, the planar $L_p$ surface area~\eqref{eq:Sp-def} takes the explicit form
+\begin{equation}\label{eq:Sp-2d}
+S_p(h) = \int_0^{2\pi} h(\theta)^{1-p} \big(h(\theta) + h''(\theta)\big)\,d\theta.
+\end{equation}
+For any smooth $2\pi$-periodic perturbation $v \in C^\infty(\Sph^1)$, define the first and second variations at $h$ by
+\[
+g_h(v) := \left.\frac{d}{ds}\right|_{s=0} S_p(h + s v),
+\qquad
+Q_h[v, v] := \left.\frac{d^2}{ds^2}\right|_{s=0} S_p(h + s v),
+\]
+and let $Q_h[v_1, v_2]$ denote the associated symmetric bilinear form.
+
+\begin{lemma}[Euler homogeneity and kernel invariance]\label{lem:euler}
+Let $h \in C^\infty_+(\Sph^1)$, $v \in C^\infty(\Sph^1)$, and $p \in \R \setminus \{2\}$. Define the normalized Hessian quadratic form
+\begin{equation}\label{eq:Mh-def}
+M_h[v, v] := Q_h[v, v] - \frac{1-p}{2-p} \frac{g_h(v)^2}{S_p(h)}.
+\end{equation}
+Then:
+\begin{enumerate}
+\item For any path $h_t = (1-t) h_K + t h_L$ in $C^\infty_+(\Sph^1)$ with $v = h_L - h_K$, the function $f(t) := S_p(h_t)^{\frac{1}{2-p}}$ satisfies
+\begin{equation}\label{eq:ftt}
+f''(t) = \frac{1}{2-p} S_p(h_t)^{-\frac{1-p}{2-p}} M_{h_t}[v, v].
+\end{equation}
+\item Euler's homogeneity identities hold:
+\begin{equation}\label{eq:euler-ids}
+g_h(h) = (2-p) S_p(h), \qquad Q_h[h, v] = (1-p) g_h(v), \qquad Q_h[h, h] = (2-p)(1-p) S_p(h).
+\end{equation}
+\item The quadratic form $M_h$ is invariant under radial shifts: for every $\lambda \in \R$,
+\begin{equation}\label{eq:kernel-inv}
+M_h[v - \lambda h, v - \lambda h] = M_h[v, v].
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Differentiating $f(t) = S_p(h_t)^{\frac{1}{2-p}}$ gives $f'(t) = \frac{1}{2-p} S_p(h_t)^{\frac{1}{2-p} - 1} g_{h_t}(v)$, and a second differentiation immediately yields~\eqref{eq:ftt}. Since $S_p(\mu h) = \mu^{2-p} S_p(h)$ for $\mu > 0$, differentiating at $\mu = 1$ gives $g_h(h) = (2-p) S_p(h)$ and $Q_h[h, h] = (2-p)(1-p) S_p(h)$, while differentiating $g_{\mu h}(v) = \mu^{1-p} g_h(v)$ at $\mu = 1$ gives $Q_h[h, v] = (1-p) g_h(v)$. Substituting~\eqref{eq:euler-ids} into $M_h[v - \lambda h, v - \lambda h]$ gives
+\begin{align*}
+M_h[v - \lambda h, v - \lambda h]
+&= Q_h[v, v] - 2\lambda (1-p) g_h(v) + \lambda^2 (2-p)(1-p) S_p(h) \\
+&\quad - \frac{1-p}{2-p} \frac{\big(g_h(v) - \lambda (2-p) S_p(h)\big)^2}{S_p(h)}
+= Q_h[v, v] - \frac{1-p}{2-p} \frac{g_h(v)^2}{S_p(h)} = M_h[v, v]. \qedhere
+\end{align*}
+\end{proof}
+
+We now derive three equivalent representations of $-Q_h[v, v] / (1-p)$, which power Theorems~\ref{thm:planar-sym} and~\ref{thm:p-neg}.
+
+\begin{proposition}[Three representations of the planar second variation]\label{prop:three-forms}
+Let $h \in C^\infty_+(\Sph^1)$, $v \in C^\infty(\Sph^1)$, and $p \in \R \setminus \{1\}$. Define $\psi := h^{-p} v$ and $u := h^{-p/2} v = h^{p/2} \psi$. Then
+\begin{equation}\label{eq:Q-raw}
+Q_h[v, v] = (1-p) \int_0^{2\pi} \Big[-p h^{-p-1} \rho\, v^2 + 2 h^{-p} v(v + v'')\Big]\,d\theta,
+\end{equation}
+and the normalized energy $E_h[v] := -\frac{1}{1-p} Q_h[v, v]$ satisfies the following three identities:
+\begin{align}
+E_h[v] &= \int_0^{2\pi} \Big[2 h^p (\psi')^2 - (2-p) h^p \psi^2 + p(1-p) h^{p-2} (h')^2 \psi^2\Big]\,d\theta, \label{eq:psi-form} \\
+E_h[v] &= \int_0^{2\pi} \left[\frac{p(2-p)}{2}\left(\frac{h'}{h} u - \frac{2}{2-p} u'\right)^2 + \frac{4(1-p)}{2-p} (u')^2 - (2-p) u^2\right]\,d\theta \qquad (p \ne 2), \label{eq:range1-square} \\
+E_h[v] &= \int_0^{2\pi} \left[2 (u')^2 - 2 u^2 + p \frac{\rho}{h} u^2 - \frac{p^2}{2} \left(\frac{h'}{h}\right)^2 u^2\right]\,d\theta. \label{eq:curv-form}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Differentiating~\eqref{eq:Sp-2d} twice with respect to $s$ at $s = 0$ directly gives~\eqref{eq:Q-raw}, and hence
+\[
+E_h[v] = \int_0^{2\pi} \Big[p h^{-p-1}(h + h'') v^2 - 2 h^{-p} v^2 - 2 h^{-p} v v''\Big]\,d\theta.
+\]
+To obtain~\eqref{eq:psi-form}, write $v = h^p \psi$, so $v' = h^p \psi' + p h^{p-1} h' \psi$ and $h^{-p} v = \psi$. Integrating the third term by parts on $\Sph^1$ (where periodic boundary terms vanish) yields
+\begin{align*}
+-2 \int_0^{2\pi} h^{-p} v v''\,d\theta
+&= 2 \int_0^{2\pi} \psi' (h^p \psi' + p h^{p-1} h' \psi)\,d\theta \\
+&= 2 \int_0^{2\pi} h^p (\psi')^2\,d\theta + p \int_0^{2\pi} h^{p-1} h' (\psi^2)'\,d\theta \\
+&= 2 \int_0^{2\pi} h^p (\psi')^2\,d\theta - p \int_0^{2\pi} \Big[h^{p-1} h'' + (p-1) h^{p-2} (h')^2\Big] \psi^2\,d\theta.
+\end{align*}
+Adding $p h^{-p-1}(h + h'') v^2 - 2 h^{-p} v^2 = (p - 2) h^p \psi^2 + p h^{p-1} h'' \psi^2$ cancels $p h^{p-1} h'' \psi^2$ identically and gives~\eqref{eq:psi-form}.
+
+Next, substitute $\psi = h^{-p/2} u$ into~\eqref{eq:psi-form}. Since $\psi' = h^{-p/2} \big(u' - \frac{p}{2} \frac{h'}{h} u\big)$, we obtain
+\begin{align}
+2 h^p (\psi')^2 + p(1-p) h^{p-2} (h')^2 \psi^2
+&= 2 (u')^2 - 2p \frac{h'}{h} u u' + \left(\frac{p^2}{2} + p(1-p)\right) \left(\frac{h'}{h}\right)^2 u^2 \nonumber \\
+&= 2 (u')^2 - 2p \frac{h'}{h} u u' + \frac{p(2-p)}{2} \left(\frac{h'}{h}\right)^2 u^2. \label{eq:u-mid}
+\end{align}
+Completing the square in $\frac{h'}{h} u$ (for $p \ne 2$) gives
+\[
+2(u')^2 - 2p \frac{h'}{h} u u' + \frac{p(2-p)}{2} \left(\frac{h'}{h}\right)^2 u^2
+= \frac{p(2-p)}{2} \left(\frac{h'}{h} u - \frac{2}{2-p} u'\right)^2 + \frac{4(1-p)}{2-p} (u')^2,
+\]
+and subtracting $(2-p) h^p \psi^2 = (2-p) u^2$ yields~\eqref{eq:range1-square}.
+
+Finally, integrating $-2p \frac{h'}{h} u u' = -p \frac{h'}{h} (u^2)'$ by parts in~\eqref{eq:u-mid} gives
+\[
+-p \int_0^{2\pi} \frac{h'}{h} (u^2)'\,d\theta = p \int_0^{2\pi} \left(\frac{h''}{h} - \left(\frac{h'}{h}\right)^2\right) u^2\,d\theta.
+\]
+Combining this with $\frac{p(2-p)}{2} (\frac{h'}{h})^2 u^2 - (2-p) u^2$ and noting that $p + p \frac{h''}{h} = p \frac{\rho}{h}$ and $\frac{p(2-p)}{2} - p = -\frac{p^2}{2}$ yields~\eqref{eq:curv-form}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:planar-sym}: Planar Origin-Symmetric Bodies}\label{sec:planar-proof}
+
+We establish two overlapping spectral lower bounds for $E_h[v]$ on $\pi$-periodic smooth support functions $h \in C^\infty_+(\Sph^1)$. Neither lemma assumes any reflection symmetry of $h$.
+
+\begin{lemma}[{Range~I bound: $p \in [0, 4\sqrt{3} - 6]$}]\label{lem:range1}
+Let $h \in C^\infty_+(\Sph^1)$ and $v \in C^\infty(\Sph^1)$ be $\pi$-periodic, and let $p \in [0, 1)$. If
+\[
+\ell_h^{(\mathrm{I})}(v) := \int_0^{2\pi} h(\theta)^{-p/2} v(\theta)\,d\theta = 0,
+\]
+then
+\begin{equation}\label{eq:range1-bound}
+E_h[v] \ge \frac{12 - 12p - p^2}{2-p} \int_0^{2\pi} h(\theta)^{-p} v(\theta)^2\,d\theta.
+\end{equation}
+In particular, the coefficient is strictly positive on $[0, p_1)$, where $p_1 := 4\sqrt{3} - 6 \approx 0.928203$.
+\end{lemma}
+
+\begin{proof}
+Set $u := h^{-p/2} v$. Then $u$ is smooth, $\pi$-periodic, and has zero mean: $\int_0^{2\pi} u(\theta)\,d\theta = 0$. Expanding $u$ in its Fourier series $u(\theta) = \sum_{k \in \mathbb{Z} \setminus \{0\}} c_{2k} e^{2 i k \theta}$ (only nonzero even harmonics appear by $\pi$-periodicity and zero mean), Wirtinger's inequality gives
+\[
+\int_0^{2\pi} u'(\theta)^2\,d\theta = 2\pi \sum_{k \ne 0} (2k)^2 |c_{2k}|^2 \ge 4 \cdot 2\pi \sum_{k \ne 0} |c_{2k}|^2 = 4 \int_0^{2\pi} u(\theta)^2\,d\theta.
+\]
+In identity~\eqref{eq:range1-square}, the first integrand term is nonnegative because $p(2-p)/2 \ge 0$, and the coefficient $\frac{4(1-p)}{2-p}$ is positive for $p \in [0, 1)$. Applying Wirtinger's inequality gives
+\[
+E_h[v] \ge \left(\frac{16(1-p)}{2-p} - (2-p)\right) \int_0^{2\pi} u^2\,d\theta
+= \frac{12 - 12p - p^2}{2-p} \int_0^{2\pi} h^{-p} v^2\,d\theta.
+\]
+The quadratic $12 - 12p - p^2$ has positive root $p_1 = -6 + \sqrt{48} = 4\sqrt{3} - 6$.
+\end{proof}
+
+\begin{lemma}[{Range~II bound: $p \in [2 - 4/\pi, 1]$}]\label{lem:range2}
+Let $h \in C^\infty_+(\Sph^1)$ and $v \in C^\infty(\Sph^1)$ be $\pi$-periodic, and let $p \in [0, 1)$. If
+\[
+\ell_h^{(\mathrm{II})}(v) := \int_0^{2\pi} v(\theta)\,d\theta = 0,
+\]
+then
+\begin{equation}\label{eq:range2-bound}
+E_h[v] \ge \left(\frac{4}{\pi} - (2 - p)\right) \int_0^{2\pi} h(\theta)^{-p} v(\theta)^2\,d\theta.
+\end{equation}
+In particular, the coefficient is strictly positive on $(p_2, 1]$, where $p_2 := 2 - 4/\pi \approx 0.726760$.
+\end{lemma}
+
+\begin{proof}
+Let $K \in \Keven^2$ be the origin-symmetric convex body with support function $h$, and let $R := R_K = \max_{x \in K} \|x\| = \max_{\theta \in \Sph^1} h(\theta)$. Choose $x_0 \in K$ with $\|x_0\| = R$. By origin symmetry, $-x_0 \in K$, so the segment $[-x_0, x_0]$ is contained in $K$, while $K \subset B_R(0)$. Rotating coordinates in $\R^2$ (which leaves $E_h[v]$, $\ell_h^{(\mathrm{II})}(v)$, and $\int h^{-p} v^2$ invariant) so that $x_0 = (R, 0)$, the inclusions $[-R e_1, R e_1] \subset K \subset B_R(0)$ give
+\begin{equation}\label{eq:diam-sandwich}
+R |\cos\theta| \le h(\theta) \le R \qquad \text{for all } \theta \in \Sph^1.
+\end{equation}
+Since $0 \le \cos\theta \le 1$ on $[-\pi/2, \pi/2]$ and $p \in [0, 1)$, it follows from~\eqref{eq:diam-sandwich} that
+\begin{equation}\label{eq:hp-sandwich}
+R^p \cos\theta \le R^p (\cos\theta)^p \le h(\theta)^p \le R^p \qquad \text{for all } \theta \in [-\pi/2, \pi/2].
+\end{equation}
+
+Now let $\psi := h^{-p} v$ and set $\tilde\psi(\theta) := \psi(\theta) - \psi(0)$ on $[-\pi/2, \pi/2]$. Since $\tilde\psi$ is smooth with $\tilde\psi(0) = 0$, we have $\tilde\psi(\theta) = O(\theta)$ as $\theta \to 0$, so $\frac{\cos\theta}{\theta} \tilde\psi(\theta)^2 \to 0$ as $\theta \to 0$, while $\cos(\pm\pi/2) = 0$. Integrating by parts on $(0, \pi/2]$ gives the Picone identity
+\begin{align*}
+0 \le \int_0^{\pi/2} \cos\theta \left(\tilde\psi'(\theta) - \frac{\tilde\psi(\theta)}{\theta}\right)^2 d\theta
+&= \int_0^{\pi/2} \left[\cos\theta (\tilde\psi')^2 - \frac{\cos\theta}{\theta} (\tilde\psi^2)' + \frac{\cos\theta}{\theta^2} \tilde\psi^2\right] d\theta \\
+&= \int_0^{\pi/2} \cos\theta (\tilde\psi')^2\,d\theta - \int_0^{\pi/2} \frac{\sin\theta}{\theta} \tilde\psi^2\,d\theta,
+\end{align*}
+since $\frac{d}{d\theta}\left(\frac{\cos\theta}{\theta}\right) = -\frac{\sin\theta}{\theta} - \frac{\cos\theta}{\theta^2}$ cancels $\frac{\cos\theta}{\theta^2}$ identically and both boundary terms vanish. Applying the same identity to $\theta \mapsto \tilde\psi(-\theta)$ on $[0, \pi/2]$ and summing over $[-\pi/2, 0]$ and $[0, \pi/2]$ yields
+\[
+\int_{-\pi/2}^{\pi/2} \cos\theta\, \psi'(\theta)^2\,d\theta \ge \int_{-\pi/2}^{\pi/2} \frac{\sin\theta}{\theta} (\psi(\theta) - \psi(0))^2\,d\theta \ge \frac{2}{\pi} \int_{-\pi/2}^{\pi/2} (\psi(\theta) - \psi(0))^2\,d\theta,
+\]
+where we used $\frac{\sin\theta}{\theta} \ge \frac{2}{\pi}$ on $[-\pi/2, \pi/2]$ (by concavity of $\sin$ on $[0, \pi/2]$).
+
+By $\pi$-periodicity of $h$ and $\psi$, the condition $\int_0^{2\pi} v\,d\theta = 0$ implies $\int_{-\pi/2}^{\pi/2} h^p \psi\,d\theta = 0$. Combining this with~\eqref{eq:hp-sandwich}, we obtain
+\begin{align*}
+\int_{-\pi/2}^{\pi/2} h(\theta)^p \psi'(\theta)^2\,d\theta
+&\ge R^p \int_{-\pi/2}^{\pi/2} \cos\theta\, \psi'(\theta)^2\,d\theta \\
+&\ge \frac{2}{\pi} R^p \int_{-\pi/2}^{\pi/2} (\psi(\theta) - \psi(0))^2\,d\theta \\
+&\ge \frac{2}{\pi} \int_{-\pi/2}^{\pi/2} h(\theta)^p (\psi(\theta) - \psi(0))^2\,d\theta \\
+&= \frac{2}{\pi} \left(\int_{-\pi/2}^{\pi/2} h^p \psi^2\,d\theta + \psi(0)^2 \int_{-\pi/2}^{\pi/2} h^p\,d\theta\right)
+\ge \frac{2}{\pi} \int_{-\pi/2}^{\pi/2} h(\theta)^p \psi(\theta)^2\,d\theta.
+\end{align*}
+Doubling the interval by $\pi$-periodicity gives $\int_0^{2\pi} h^p (\psi')^2\,d\theta \ge \frac{2}{\pi} \int_0^{2\pi} h^p \psi^2\,d\theta$. Dropping the nonnegative third term $p(1-p) h^{p-2} (h')^2 \psi^2 \ge 0$ in~\eqref{eq:psi-form} yields
+\[
+E_h[v] \ge \left(2 \cdot \frac{2}{\pi} - (2 - p)\right) \int_0^{2\pi} h^p \psi^2\,d\theta = \left(\frac{4}{\pi} - (2 - p)\right) \int_0^{2\pi} h^{-p} v^2\,d\theta. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:planar-sym}]
+First verify the uniform lower bound $c_0(p) > 1/6$ in~\eqref{eq:c0-def}. For $p \in [0, 9/10]$, the decreasing quadratic $12 - 12p - p^2$ attains its minimum at $p = 9/10$, where $12 - 12(9/10) - (9/10)^2 = 39/100$, so
+\[
+\frac{12 - 12p - p^2}{2 - p} \ge \frac{39/100}{2} = \frac{39}{200} > \frac{1}{6}.
+\]
+For $p \in [9/10, 1]$, since $\pi < 60/19 \approx 3.15789$, we have
+\[
+\frac{4}{\pi} - (2 - p) \ge \frac{4}{\pi} - \frac{11}{10} > \frac{19}{15} - \frac{11}{10} = \frac{1}{6}.
+\]
+(In fact, $p_2 = 2 - 4/\pi < 0.727 < 0.928 < 4\sqrt{3} - 6 = p_1$, so the two strictly positive intervals overlap with width $p_1 - p_2 > 0.201 > 1/5$.)
+
+Now fix $p \in [0, 1)$ and let $K, L \in \Keven^2$ be smooth and strictly convex, with $\pi$-periodic support functions $h_K, h_L \in C^\infty_+(\Sph^1)$. Let $h_t := (1-t) h_K + t h_L$ for $t \in [0, 1]$, $v := h_L - h_K$, and $f(t) := S_p(h_t)^{\frac{1}{2-p}}$. Choose $\ell_{h_t} = \ell_{h_t}^{(\mathrm{I})}$ if Range~I achieves the maximum in~\eqref{eq:c0-def}, and $\ell_{h_t} = \ell_{h_t}^{(\mathrm{II})}$ otherwise. Since $h_t > 0$, we have $\ell_{h_t}(h_t) > 0$, so we may set $\lambda(t) := \ell_{h_t}(v) / \ell_{h_t}(h_t)$ and $\tilde v_t := v - \lambda(t) h_t$, which satisfies $\ell_{h_t}(\tilde v_t) = 0$.
+
+By Lemma~\ref{lem:euler}, $M_{h_t}[v, v] = M_{h_t}[\tilde v_t, \tilde v_t]$. Since $p \in [0, 1)$, the rank-one term in~\eqref{eq:Mh-def} satisfies $\frac{1-p}{2-p} \frac{g_{h_t}(\tilde v_t)^2}{S_p(h_t)} \ge 0$, so
+\[
+-M_{h_t}[v, v] = -Q_{h_t}[\tilde v_t, \tilde v_t] + \frac{1-p}{2-p} \frac{g_{h_t}(\tilde v_t)^2}{S_p(h_t)} \ge (1-p) E_{h_t}[\tilde v_t].
+\]
+Applying Lemma~\ref{lem:range1} or Lemma~\ref{lem:range2} (whichever achieves $c_0(p)$) and noting $h_t(\theta) \le R_{\max} := R_{\max}(K, L)$ for all $\theta$ and $t \in [0, 1]$, we obtain
+\[
+-M_{h_t}[v, v] \ge (1-p) c_0(p) \int_0^{2\pi} h_t(\theta)^{-p} \tilde v_t(\theta)^2\,d\theta
+\ge (1-p) c_0(p) R_{\max}^{-p} \|\tilde v_t\|_{L^2(\Sph^1)}^2.
+\]
+Write $\tilde v_t$ explicitly in terms of $h_K$ and $h_L$:
+\[
+\tilde v_t = (h_L - h_K) - \lambda(t)\big((1-t) h_K + t h_L\big) = a(t) h_L - b(t) h_K,
+\]
+where $a(t) := 1 - \lambda(t) t$ and $b(t) := 1 + \lambda(t)(1 - t)$. Observe the exact convex-combination identity
+\[
+(1 - t) a(t) + t b(t) = (1 - t)(1 - \lambda(t) t) + t(1 + \lambda(t)(1 - t)) = 1.
+\]
+Since $t \in [0, 1]$, it follows that $\max(|a(t)|, |b(t)|) \ge 1$. If $|a(t)| \ge 1$, then $\|\tilde v_t\|_{L^2} = |a(t)| \|h_L - (b(t)/a(t)) h_K\|_{L^2} \ge \inf_\alpha \|h_L - \alpha h_K\|_{L^2}$; if $|b(t)| \ge 1$, then $\|\tilde v_t\|_{L^2} = |b(t)| \|h_K - (a(t)/b(t)) h_L\|_{L^2} \ge \inf_\beta \|h_K - \beta h_L\|_{L^2}$. In both cases,
+\[
+\|\tilde v_t\|_{L^2(\Sph^1)}^2 \ge \Delta(K, L)^2 \qquad \text{for every } t \in [0, 1].
+\]
+
+Next, every convex body $K_t = (1-t) K + t L$ satisfies $K_t \subset B_{R_{\max}}(0)$, so $h_{K_t} \le R_{\max}$ and its perimeter obeys $S_1(K_t) \le S_1(B_{R_{\max}}(0)) = 2\pi R_{\max}$. Therefore
+\[
+S_p(h_t) = \int_{\Sph^1} h_{K_t}^{1-p}\,dS_{K_t} \le R_{\max}^{1-p} \cdot 2\pi R_{\max} = 2\pi R_{\max}^{2-p},
+\]
+and hence $S_p(h_t)^{-\frac{1-p}{2-p}} \ge (2\pi)^{-\frac{1-p}{2-p}} R_{\max}^{-(1-p)}$. Substituting these bounds into~\eqref{eq:ftt} gives, for every $t \in [0, 1]$,
+\begin{equation}\label{eq:ftt-lower}
+-f''(t) \ge A := \frac{1-p}{2-p} (2\pi)^{-\frac{1-p}{2-p}} c_0(p)\, R_{\max}^{-1}\, \Delta(K, L)^2.
+\end{equation}
+Integrating~\eqref{eq:ftt-lower} against the midpoint Green's kernel $\frac{1}{2} \min(t, 1-t)$ on $[0, 1]$ (noting $\int_0^1 \min(t, 1-t)\,dt = 1/4$) yields
+\[
+f(1/2) - \frac{1}{2}\big(f(0) + f(1)\big) = \frac{1}{2} \int_0^1 \min(t, 1-t)\big(-f''(t)\big)\,dt \ge \frac{A}{8}.
+\]
+Multiplying by $2$ and using $2 f(1/2) = 2 S_p((K+L)/2)^{\frac{1}{2-p}} = S_p(K + L)^{\frac{1}{2-p}}$ establishes~\eqref{eq:planar-stability} for all smooth strictly convex $K, L \in \Keven^2$.
+
+To pass to arbitrary (possibly non-smooth) $K, L \in \Keven^2$, approximate $h_K$ and $h_L$ by convolving with a standard smooth even nonnegative mollifier on $\Sph^1$ and adding $1/m$, yielding sequences $K_m, L_m \in \Keven^2$ with support functions in $C^\infty_+(\Sph^1)$ converging uniformly to $h_K, h_L$ as $m \to \infty$. Since $1 - p \ge 0$, $h_{K_m}^{1-p} \to h_K^{1-p}$ uniformly on $\Sph^1$ and $S_{K_m} \rightharpoonup S_K$ weakly, so $S_p(K_m) \to S_p(K)$ (and similarly for $L_m$ and $K_m + L_m$). Moreover $R_{\max}(K_m, L_m) \to R_{\max}(K, L) > 0$ and $\Delta(K_m, L_m) \to \Delta(K, L)$ because $\inf_\alpha \|h_L - \alpha h_K\|_2^2 = \|h_L\|_2^2 - \langle h_L, h_K \rangle^2 / \|h_K\|_2^2$ is continuous in $L^2(\Sph^1)$ on nonzero functions. Passing to the limit $m \to \infty$ yields~\eqref{eq:planar-stability} for all $K, L \in \Keven^2$ and $p \in [0, 1)$, while at $p = 1$ both sides of~\eqref{eq:planar-stability} vanish identically.
+
+Finally, for $p \in [0, 1)$ and $K, L \in \Keven^2$, equality in~\eqref{eq:Lp-BM} forces $\Delta(K, L) = 0$ by~\eqref{eq:planar-stability}. Hence $h_L = \alpha h_K$ in $L^2(\Sph^1)$, and by continuity of support functions $h_L(\theta) = \alpha h_K(\theta)$ for all $\theta \in \Sph^1$. Since $h_K, h_L > 0$, we have $\alpha > 0$, so $L = \alpha K$. Conversely, $L = \lambda K$ ($\lambda > 0$) trivially gives equality by $(2-p)$-homogeneity of $S_p$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:nonsym}: Refutation on \texorpdfstring{$\Kzero^n$}{K0\^{}n}}\label{sec:nonsym}
+
+We prove Theorem~\ref{thm:nonsym} in two complementary ways: first an analytic proof valid simultaneously for every $p \in (0, 1)$ and every $n \ge 2$ using smooth odd perturbations of thin ellipses lifted to cylinders, and second an explicit family of rational-vertex Pythagorean $6$-gons and hexagonal prisms giving concrete finite-arithmetic counterexamples.
+
+\subsection{Analytic proof for all \texorpdfstring{$p \in (0, 1)$ and $n \ge 2$}{p in (0, 1) and n >= 2}}
+
+For $b \in (0, 1)$, let $E_b := \{(x, y) \in \R^2 : x^2 + y^2 / b^2 \le 1\} \in \Keven^2$. Its support function and radius of curvature are
+\[
+h_b(\theta) = \sqrt{\cos^2\theta + b^2 \sin^2\theta}, \qquad \rho_b(\theta) = h_b(\theta) + h_b''(\theta) = \frac{b^2}{h_b(\theta)^3} > 0.
+\]
+Consider the odd ($\pi$-antiperiodic) two-mode perturbation $v(\theta) = a_1 \cos\theta + a_3 \cos(3\theta)$, and let $K_\eps$ have support function $h_\eps := h_b + \eps v$. For fixed $b > 0$ and $(a_1, a_3)$, we have $h_\eps > 0$ and $\rho_\eps = \rho_b + \eps(v + v'') > 0$ for all sufficiently small $|\eps|$, so $K_\eps \in \Kzero^2$. Because $v(\theta + \pi) = -v(\theta)$ while $h_b(\theta + \pi) = h_b(\theta)$, the reflection $-K_\eps$ has support function $h_{-K_\eps} = h_b - \eps v$, so $(K_\eps - K_\eps)/2 = E_b$ and $S_p(-K_\eps) = S_p(K_\eps)$. Moreover, by parity, $g_{h_b}(v) = 0$, hence
+\begin{equation}\label{eq:odd-taylor}
+S_p(K_\eps) = S_p(E_b) + \frac{\eps^2}{2} Q_{h_b}[v, v] + O(\eps^3) \qquad (\eps \to 0).
+\end{equation}
+Write $Q_{h_b}[a_1 \cos\theta + a_3 \cos 3\theta] = Q_{11} a_1^2 + 2 Q_{13} a_1 a_3 + Q_{33} a_3^2$.
+
+\begin{lemma}[Asymptotics of the odd-mode $2 \times 2$ Hessian]\label{lem:odd-hessian}
+For every $p \in (0, 1)$, as $b \to 0^+$:
+\begin{align}
+Q_{11}(b; p) &= O(b^{1-p}) \to 0, \label{eq:Q11-lim} \\
+\lim_{b \to 0^+} Q_{13}(b; p) &= \frac{16\, p(1-p)}{4-p} \frac{\sqrt{\pi}\,\Gamma\left(\frac{3-p}{2}\right)}{\Gamma\left(\frac{4-p}{2}\right)} > 0, \label{eq:Q13-lim} \\
+\lim_{b \to 0^+} Q_{33}(b; p) &= -16(1-p) \int_0^{2\pi} |\cos\theta|^{-p} \cos^2(3\theta)\,d\theta \in (-\infty, 0). \label{eq:Q33-lim}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $v_1(\theta) = \cos\theta$ and $v_3(\theta) = \cos 3\theta$, so $v_1 + v_1'' = 0$ and $v_3 + v_3'' = -8 v_3$. By the polarized form of~\eqref{eq:Q-raw},
+\begin{align*}
+Q_{11}(b; p) &= -p(1-p) b^2 \int_0^{2\pi} h_b^{-p-4} \cos^2\theta\,d\theta, \\
+Q_{13}(b; p) &= (1-p) \int_0^{2\pi} \Big[-p b^2 h_b^{-p-4} \cos\theta \cos 3\theta - 8 h_b^{-p} \cos\theta \cos 3\theta\Big]\,d\theta, \\
+Q_{33}(b; p) &= (1-p) \int_0^{2\pi} \Big[-p b^2 h_b^{-p-4} \cos^2(3\theta) - 16 h_b^{-p} \cos^2(3\theta)\Big]\,d\theta.
+\end{align*}
+To estimate $I(b; p) := b^2 \int_0^{2\pi} h_b^{-p-4} \cos^2\theta\,d\theta = 4 b^2 \int_0^{\pi/2} h_b^{-p-4} \cos^2\theta\,d\theta$, split $[0, \pi/2]$ at $\pi/4$. On $[0, \pi/4]$, $h_b \ge \cos\theta \ge 1/\sqrt{2}$, so the integral is $O(b^2) = o(b^{1-p})$. On $[\pi/4, \pi/2]$, $\sin\theta \ge 1/\sqrt{2}$; substituting $u = (\cos\theta)/b$ (with $d\theta = b\,du / \sin\theta \le \sqrt{2}\,b\,du$ and $h_b^2 \ge b^2(u^2 + 1/2)$) gives
+\[
+b^2 \int_{\pi/4}^{\pi/2} h_b^{-p-4} \cos^2\theta\,d\theta
+\le \sqrt{2}\, b^{1-p} \int_0^\infty \frac{u^2}{(u^2 + 1/2)^{(p+4)/2}}\,du = O(b^{1-p}),
+\]
+where the $u$-integral converges because $u^2 / (u^2 + 1/2)^{(p+4)/2} \sim u^{-p-2}$ as $u \to \infty$ and $p > 0$. This proves~\eqref{eq:Q11-lim}.
+
+Since $\cos 3\theta = 4\cos^3\theta - 3\cos\theta$, we have $|\cos\theta \cos 3\theta| \le 7 \cos^2\theta$ and $\cos^2(3\theta) \le 49 \cos^2\theta$. Hence the curvature terms in both $Q_{13}$ and $Q_{33}$ are bounded by multiples of $I(b; p) = O(b^{1-p}) \to 0$. In the remaining terms, $h_b(\theta) \ge |\cos\theta|$ and $h_b(\theta) \to |\cos\theta|$ pointwise, while $|\cos\theta|^{-p} \cos^2\theta = |\cos\theta|^{2-p} \le 1$. By the dominated convergence theorem,
+\[
+\lim_{b \to 0^+} Q_{33}(b; p) = -16(1-p) \int_0^{2\pi} |\cos\theta|^{-p} \cos^2(3\theta)\,d\theta \in (-\infty, 0),
+\]
+proving~\eqref{eq:Q33-lim}, and
+\[
+\lim_{b \to 0^+} Q_{13}(b; p) = -32(1-p) \int_0^{\pi/2} \big(4 (\cos\theta)^{4-p} - 3 (\cos\theta)^{2-p}\big)\,d\theta.
+\]
+Using the Beta/Wallis recursion $\int_0^{\pi/2} (\cos\theta)^{\alpha+2}\,d\theta = \frac{\alpha+1}{\alpha+2} \int_0^{\pi/2} (\cos\theta)^\alpha\,d\theta$ at $\alpha = 2 - p$ and the identity $4 \frac{3-p}{4-p} - 3 = -\frac{p}{4-p}$, together with $\int_0^{\pi/2} (\cos\theta)^{2-p}\,d\theta = \frac{\sqrt{\pi}\,\Gamma((3-p)/2)}{2\,\Gamma((4-p)/2)}$, we obtain
+\[
+\lim_{b \to 0^+} Q_{13}(b; p) = -32(1-p)\left(-\frac{p}{4-p}\right) \frac{\sqrt{\pi}\,\Gamma\left(\frac{3-p}{2}\right)}{2\,\Gamma\left(\frac{4-p}{2}\right)} = \frac{16\,p(1-p)}{4-p} \frac{\sqrt{\pi}\,\Gamma\left(\frac{3-p}{2}\right)}{\Gamma\left(\frac{4-p}{2}\right)} > 0. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonsym}]
+Fix $p \in (0, 1)$. By Lemma~\ref{lem:odd-hessian},
+\[
+\lim_{b \to 0^+} \big(Q_{11}(b; p)\, Q_{33}(b; p) - Q_{13}(b; p)^2\big) = - \left(\lim_{b \to 0^+} Q_{13}(b; p)\right)^2 < 0.
+\]
+Pick $b > 0$ small enough that $Q_{33}(b; p) < 0$ and $Q_{11} Q_{33} - Q_{13}^2 < 0$. Setting $a_1 = 1$ and $a_3 = -Q_{13}/Q_{33}$ gives $Q_{h_b}[v, v] = Q_{11} - Q_{13}^2/Q_{33} > 0$. By~\eqref{eq:odd-taylor}, choosing $\eps > 0$ sufficiently small gives $K := K_\eps \in \Kzero^2$ with $S_p((K - K)/2) = S_p(E_b) < S_p(K)$, proving~\eqref{eq:sym-fail} for $n = 2$.
+
+For any $n \ge 3$, consider the cylinder $P_R := K \times [-R, R]^{n-2} \in \Kzero^n$ ($R > 0$). Then $(P_R - P_R)/2 = ((K - K)/2) \times [-R, R]^{n-2}$. The boundary of $P_R$ decomposes into the lateral boundary $(\partial K) \times [-R, R]^{n-2}$ (with normals in $\Sph^1 \times \{0\}^{n-2}$) and $2(n-2)$ flat end-caps of $(n-1)$-volume $|K|(2R)^{n-3}$ at support distance $R$ from the origin. Hence
+\begin{equation}\label{eq:cyl-formula}
+S_p^{(n)}(P_R) = (2R)^{n-2} S_p^{(2)}(K) + 2(n-2) |K|\, (2R)^{n-3} R^{1-p}
+= (2R)^{n-2} \Big(S_p^{(2)}(K) + (n-2) |K|\, R^{-p}\Big).
+\end{equation}
+Since $p > 0$, we have $R^{-p} \to 0$ as $R \to \infty$, so
+\[
+\lim_{R \to \infty} \frac{S_p^{(n)}((P_R - P_R)/2)}{S_p^{(n)}(P_R)} = \frac{S_p^{(2)}((K - K)/2)}{S_p^{(2)}(K)} < 1.
+\]
+Choosing $R$ sufficiently large yields~\eqref{eq:sym-fail} for every $n \ge 3$. Since $S_p(-P_R) = S_p(P_R)$ and $n - p > 0$, raising~\eqref{eq:sym-fail} to the power $1/(n-p)$ and multiplying by $2$ gives $S_p(P_R + (-P_R))^{\frac{1}{n-p}} < S_p(P_R)^{\frac{1}{n-p}} + S_p(-P_R)^{\frac{1}{n-p}}$.
+
+Finally, for $p \in \{0, 1\}$, \eqref{eq:Lp-BM} holds on $\Kzero^n$ by the classical Brunn-Minkowski inequalities for volume and surface area. For $p \in (-\infty, 0) \cup (1, n)$, Theorem~\ref{thm:p-neg} refutes~\eqref{eq:Lp-BM} already on $\Keven^n \subset \Kzero^n$. Hence~\eqref{eq:Lp-BM} holds on $\Kzero^n$ if and only if $p \in \{0, 1\}$.
+\end{proof}
+
+\subsection{Explicit rational Pythagorean \texorpdfstring{$6$}{6}-gons and hexagonal prisms}
+
+To make Theorem~\ref{thm:nonsym} completely concrete and machine-checkable in exact rational arithmetic, fix an integer $k \ge 2$ and the rational Pythagorean unit vector components
+\[
+s = \frac{2k}{k^2 + 1}, \qquad c = \frac{k^2 - 1}{k^2 + 1}, \qquad s^2 + c^2 = 1.
+\]
+Define six unit outer normals $u_0 = (1, 0)$, $u_1 = (s, c)$, $u_2 = (-s, c)$, $u_3 = (-1, 0)$, $u_4 = (-s, -c)$, $u_5 = (s, -c)$, and positive edge lengths (for $w_1 > s \delta > 0$, $w_2 = 1$, $\delta \in (0, 2)$)
+\[
+w_0 = w_1 - s \delta,\quad w_1' = 1 + \frac{\delta}{2},\quad w_2' = 1 - \frac{\delta}{2},\quad
+w_3 = w_1 + s \delta,\quad w_4 = 1 - \frac{\delta}{2},\quad w_5 = 1 + \frac{\delta}{2}.
+\]
+The Minkowski closure condition $\sum_{j=0}^5 w_j u_j = (0, 0)$ holds identically (verified in Lean as \texttt{pyth\_6gon\_closure\_x} and \texttt{pyth\_6gon\_closure\_y}). Translating the resulting closed convex $6$-gon horizontally by a rational shift $t > 0$ (keeping all six support values $h_j > 0$) yields an exact rational-vertex convex $6$-gon $K \in \Kzero^2$ whose Minkowski symmetrization $(K - K)/2$ shares the exact same six normals with averaged edge lengths $(w_j + w_{j+3})/2$ and support values $(h_j + h_{j+3})/2$.
+
+For example, taking $k = 100$ ($s = 200/10001$, $c = 9999/10001$), $w_1 = 1/50$, $\delta = 9/10$, and $t = 9/10$ gives a rational $6$-gon with strictly positive edge lengths and support values that violates~\eqref{eq:Lp-BM} by more than $1.25\%$ at $p = 1/2$:
+\[
+\frac{S_{1/2}(K - K)^{2/3}}{2\,S_{1/2}(K)^{2/3}} \approx 0.987406381654615 < 1.
+\]
+Using~\eqref{eq:cyl-formula}, the hexagonal prism $P_R = K \times [-R, R]^{n-2}$ with $R = 20$ gives an explicit rational-polytope violation at $p = 1/2$ in dimensions $n = 3, 4, 5$ (for $n = 5$, ratio $\approx 0.997577304713854 < 1$). Additional rational parameters certified in Layer~1 cover $p \in \{1/10, 1/4, 1/2, 3/4, 9/10\}$ in $\R^2$ and $p \in \{1/4, 1/2, 3/4\}$ in $\R^3, \R^4, \R^5$.
+
+\section{Proof of Theorem~\ref{thm:boxes}: Exact All-Dimension Box Classification}\label{sec:boxes}
+
+For an axis-aligned origin-symmetric box $K(a) = \prod_{i=1}^n [-a_i, a_i] \in \Bbox^n$ ($a = (a_1, \dots, a_n) \in \R_{>0}^n$), the two facets orthogonal to $\pm e_i$ each have $(n-1)$-volume $2^{n-1} \prod_{j \ne i} a_j$ and support value $a_i$, so
+\[
+S_p(K(a)) = 2^n F(a), \qquad F(a) := \left(\prod_{j=1}^n a_j\right) \left(\sum_{i=1}^n a_i^{-p}\right).
+\]
+Since $K(a) + K(b) = K(a + b)$, inequality~\eqref{eq:Lp-BM} holds on $\Bbox^n$ for a given $p < n$ if and only if $G(a) := F(a)^{\frac{1}{n-p}}$ is concave on $\R_{>0}^n$, which is equivalent to $-\nabla^2 G(a) \succeq 0$ for all $a \in \R_{>0}^n$.
+
+Set $W := \sum_{i=1}^n a_i^{-p}$ and define the probability weight vector $\mu = (\mu_1, \dots, \mu_n) \in \Delta_n^\circ := \{x \in \R_{>0}^n : \sum_{i=1}^n x_i = 1\}$ by $\mu_i := a_i^{-p} / W$. Direct differentiation gives
+\[
+\frac{\partial \log F}{\partial a_i} = \frac{1 - p\mu_i}{a_i}, \qquad
+\frac{\partial^2 \log F}{\partial a_i \partial a_j} = \frac{-p^2 \mu_i \mu_j + \delta_{ij}\big(-1 + p(p+1)\mu_i\big)}{a_i a_j}.
+\]
+Let $D_a := \operatorname{diag}(a_1, \dots, a_n)$, $c := \mathbf{1} - p\mu$ (where $\mathbf{1} = (1, \dots, 1)^T$), and
+\begin{equation}\label{eq:box-H}
+H(\mu, p) := I_n - p(p+1)\operatorname{diag}(\mu) + p^2 \mu\mu^T.
+\end{equation}
+Since $\frac{n-p}{G} \nabla^2 G = \nabla^2 \log F + \frac{1}{n-p} (\nabla \log F)(\nabla \log F)^T$, conjugating by $D_a$ yields
+\begin{equation}\label{eq:box-M}
+M(\mu, p) := -D_a \left(\frac{n-p}{G(a)} \nabla^2 G(a)\right) D_a = H(\mu, p) - \frac{1}{n-p} c c^T.
+\end{equation}
+
+\begin{lemma}[Cauchy-Schwarz reduction to $H(\mu, p)$]\label{lem:box-cs}
+For every $n \ge 2$, $p < n$, and $\mu \in \Delta_n^\circ$, we have $H(\mu, p) \mathbf{1} = c$, $\mathbf{1}^T H(\mu, p) \mathbf{1} = n - p > 0$, and:
+\begin{enumerate}
+\item $M(\mu, p) \succeq 0$ if and only if $H(\mu, p) \succeq 0$.
+\item If $H(\mu, p) \succ 0$, then $\ker M(\mu, p) = \operatorname{span}\{\mathbf{1}\}$, so $x^T M(\mu, p) x > 0$ for all $x \notin \operatorname{span}\{\mathbf{1}\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\sum_{j=1}^n \mu_j = 1$, the $i$-th entry of $H \mathbf{1}$ is $1 - p(p+1)\mu_i + p^2 \mu_i = 1 - p\mu_i = c_i$, and hence $\mathbf{1}^T H \mathbf{1} = \mathbf{1}^T c = \sum_{i=1}^n (1 - p\mu_i) = n - p > 0$. If $M \succeq 0$, then $H = M + \frac{1}{n-p} c c^T \succeq 0$ immediately. Conversely, if $H \succeq 0$, then for every $x \in \R^n$ the Cauchy-Schwarz inequality for the positive semidefinite form $\langle u, v \rangle_H = u^T H v$ gives
+\[
+(c^T x)^2 = (\mathbf{1}^T H x)^2 \le (\mathbf{1}^T H \mathbf{1})(x^T H x) = (n - p)(x^T H x),
+\]
+so $x^T M x = x^T H x - \frac{(c^T x)^2}{n-p} \ge 0$. If $H \succ 0$, equality in Cauchy-Schwarz holds if and only if $x \in \operatorname{span}\{\mathbf{1}\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:boxes}]
+Let $\alpha := p(p+1)$ and $D := I_n - \alpha \operatorname{diag}(\mu)$ with diagonal entries $d_i := 1 - \alpha \mu_i$, so $H(\mu, p) = D + p^2 \mu\mu^T$.
+
+\medskip\noindent\textbf{Sufficiency ($p \in [-2, 1]$).}
+For $p \in [-2, 1]$, we have $\alpha = 2 - (1-p)(p+2) \le 2$. Since $\mu_i > 0$ and $\sum_{i=1}^n \mu_i = 1$, at most one coordinate (after relabeling, $i = 1$) can satisfy $\alpha \mu_i > 1$.
+
+\emph{Case 1: $d_i \ge 0$ for all $i = 1, \dots, n$.} Then $D \succeq 0$ and $p^2 \mu\mu^T \succeq 0$, so $H \succeq 0$. Moreover, if $p \in (-2, 1)$, then $\alpha < 2$, so at most one $d_i$ can vanish (and only when $\alpha > 1$, hence $p \ne 0$); if $d_1 = 0$ and $d_i > 0$ for $i \ge 2$, then $x^T H x = \sum_{i \ge 2} d_i x_i^2 + p^2 (\mu^T x)^2 = 0$ forces $x_2 = \dots = x_n = 0$ and $\mu_1 x_1 = 0$, hence $x = 0$. The same holds at $p = 1$ for $n \ge 3$ (since $\alpha = 2$ and $\sum_{i=1}^n \mu_i = 1$ with $n \ge 3$ positive summands implies at most one $\mu_i = 1/2$) and at $p = -2$ unless $n = 2$ and $\mu_1 = \mu_2 = 1/2$. Thus $H \succ 0$ everywhere in Case~1 except at $(n = 2, p = 1)$ and at the single point $(n = 2, p = -2, \mu = (1/2, 1/2))$.
+
+\emph{Case 2: $d_1 < 0$.} Write $t := \mu_1$. Then $\alpha t > 1$, so $\alpha > 1$ (hence $p \ne 0$) and $t > 1/\alpha \ge 1/2$. Consequently $\sum_{i=2}^n \mu_i = 1 - t < 1/2 \le 1/\alpha$, so $d_i = 1 - \alpha \mu_i > 0$ for every $i \ge 2$. Therefore $D$ has exactly one negative eigenvalue ($d_1 < 0$) and $n - 1$ positive eigenvalues. By the Cauchy interlacing theorem, the positive rank-one update $H = D + p^2 \mu\mu^T$ has at least $n - 1$ positive eigenvalues, so $H \succeq 0$ if and only if $\det H \ge 0$, and $H \succ 0$ if and only if $\det H > 0$. By the matrix determinant lemma,
+\[
+\det H = \det(D) \left(1 + p^2 \sum_{i=1}^n \frac{\mu_i^2}{d_i}\right).
+\]
+Since $\det(D) = d_1 \prod_{i=2}^n d_i < 0$, we have $\det H \ge 0$ (respectively $> 0$) if and only if
+\begin{equation}\label{eq:det-cond}
+\frac{p^2 t^2}{\alpha t - 1} - 1 - \sum_{i=2}^n \frac{p^2 \mu_i^2}{1 - \alpha \mu_i} \ge 0 \qquad (\text{respectively } > 0).
+\end{equation}
+On the interval $[0, 1-t] \subset [0, 1/\alpha)$, the function $\phi(u) := \frac{u^2}{1 - \alpha u}$ satisfies $\phi(0) = 0$ and $\phi''(u) = \frac{2}{(1 - \alpha u)^3} > 0$. By strict convexity and $\phi(0) = 0$, for every $i \ge 2$ we have $\phi(\mu_i) \le \frac{\mu_i}{1 - t} \phi(1 - t)$, with strict inequality whenever $n \ge 3$ (since $0 < \mu_i < 1 - t$). Summing over $i = 2, \dots, n$ yields
+\begin{equation}\label{eq:superadd}
+\sum_{i=2}^n \frac{\mu_i^2}{1 - \alpha \mu_i} \le \frac{(1 - t)^2}{1 - \alpha(1 - t)},
+\end{equation}
+with strict inequality whenever $n \ge 3$. Substituting~\eqref{eq:superadd} into~\eqref{eq:det-cond} and applying the exact rational identity (verified in Lean as \texttt{box\_det\_lemma\_factorization\_int})
+\begin{equation}\label{eq:box-factor}
+\frac{p^2 t^2}{\alpha t - 1} - 1 - \frac{p^2 (1 - t)^2}{1 - \alpha(1 - t)}
+= \frac{(1 - p)\big(1 - p^2 t(1 - t)\big)}{(\alpha t - 1)\big(1 - \alpha(1 - t)\big)},
+\end{equation}
+together with the sum-of-squares identity $4\big(1 - p^2 t(1-t)\big) = (4 - p^2) + p^2 (1 - 2t)^2$, we see that for $p \in [-2, 1]$ the right-hand side of~\eqref{eq:box-factor} is nonnegative, and strictly positive whenever $p \in [-2, 1)$ (since $1 - p > 0$ and either $4 - p^2 > 0$ or $p = -2$ with $t > 1/2 \implies (1 - 2t)^2 > 0$). For $p = 1$ and $n \ge 3$, inequality~\eqref{eq:superadd} is strict while~\eqref{eq:box-factor} equals $0$, so~\eqref{eq:det-cond} is again strictly positive.
+
+Hence $H(\mu, p) \succeq 0$ for all $\mu \in \Delta_n^\circ$ and $p \in [-2, 1]$, so by Lemma~\ref{lem:box-cs}, $G$ is concave on $\R_{>0}^n$. Moreover, for $p \in (-2, 1)$ and for $(p = 1, n \ge 3)$, we have $H \succ 0$ everywhere on $\Delta_n^\circ$, so along any non-radial line segment $a(s) = (1-s) a + s b$ (where $b$ is not a scalar multiple of $a$), the vector $D_{a(s)}^{-1}(b - a)$ is never parallel to $\mathbf{1}$, giving $\frac{d^2}{ds^2} G(a(s)) < 0$ for all $s \in [0, 1]$ and strict inequality in~\eqref{eq:Lp-BM}. For $p = -2$ and $n = 2$, $H \succ 0$ everywhere except on the single ray $a_1 = a_2$, which a non-radial segment meets at most once; thus $\frac{d^2}{ds^2} G(a(s)) < 0$ for all but at most one $s \in [0, 1]$, which still forces strict inequality.
+
+\medskip\noindent\textbf{Necessity ($p \in (-\infty, -2) \cup (1, n)$).}
+For $p \in (-\infty, -2) \cup (1, n)$, we have $2 - \alpha = (1 - p)(p + 2) < 0$. Consider $a = (1, 1, R, \dots, R) \in \R_{>0}^n$ (or $a = (1, 1)$ if $n = 2$), sending $R \to \infty$ when $p > 1$ and $R \to 0^+$ when $p < -2$. Then $\mu_1 = \mu_2 \to 1/2$ and $\mu_3, \dots, \mu_n \to 0$. For $x = (1, -1, 0, \dots, 0)^T$, we have $\mu^T x = 0$ and $c^T x = 0$, so
+\[
+x^T M(\mu, p) x = x^T H(\mu, p) x = 2(1 - \alpha \mu_1) \longrightarrow 2 - \alpha = (1 - p)(p + 2) < 0.
+\]
+Thus $G$ fails to be concave on $\R_{>0}^n$, refuting~\eqref{eq:Lp-BM} on $\Bbox^n$.
+
+For the two explicit witnesses in $\R^2$, let $K = [-2, 2] \times [-1, 1]$ and $L = [-1, 1] \times [-2, 2]$, so $K + L = [-3, 3]^2$. At $p = -3$ ($2 - p = 5$), we have $S_{-3}(K) = S_{-3}(L) = 4(2^4 \cdot 1 + 2 \cdot 1^4) = 72$ and $S_{-3}(K + L) = 4(3^4 \cdot 3 + 3 \cdot 3^4) = 1944$, whereas $(2 \cdot 72^{1/5})^5 = 32 \cdot 72 = 2304 > 1944$. At $p = 3/2$ ($2 - p = 1/2$, exponent $2$), we have $S_{3/2}(K) = S_{3/2}(L) = 4(2^{-1/2} + 2) = 8 + 2\sqrt{2}$ and $S_{3/2}(K + L) = 8\sqrt{3}$, giving $S_{3/2}(K + L)^2 = 192$ versus $2(8 + 2\sqrt{2})^2 = 144 + 64\sqrt{2}$, and $192 < 144 + 64\sqrt{2} \iff 48^2 = 2304 < 8192 = 64^2 \cdot 2$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:p-neg}: Refutation on \texorpdfstring{$\Keven^n$ for $p \notin [0, 1]$}{Ke\^{}n for p not in [0, 1]}}\label{sec:p-neg}
+
+For $p \in (1, n)$, Theorem~\ref{thm:boxes} already refutes~\eqref{eq:Lp-BM} on $\Bbox^n \subset \Keven^n$ (and smoothing the boxes by small Minkowski balls preserves the strict violation by continuity of $S_p$). It remains to treat $p < 0$ for every $n \ge 2$.
+
+Fix $p < 0$ and write $|p| = -p > 0$. Recall from Proposition~\ref{prop:three-forms} that for $h \in C^\infty_+(\Sph^1)$ and $u = h^{-p/2} v$, the normalized energy $E_h[u] := -\frac{1}{1-p} Q_h[h^{p/2} u, h^{p/2} u]$ (where $1 - p > 1 > 0$) has the curvature representation~\eqref{eq:curv-form}:
+\[
+E_h[u] = \int_0^{2\pi} \left[2(u')^2 - 2 u^2 - |p| \frac{\rho}{h} u^2 - \frac{p^2}{2}\left(\frac{h'}{h}\right)^2 u^2\right]\,d\theta.
+\]
+Notice that $E_h$ extends continuously to the Sobolev space $H^1_{\mathrm{per},\pi}(\Sph^1)$ of $\pi$-periodic $H^1$ functions on $\Sph^1$. We evaluate $E_{h_b}$ on the thin origin-symmetric ellipse $E_b$ ($h_b(\theta) = \sqrt{\cos^2\theta + b^2 \sin^2\theta}$, $\rho_b / h_b = b^2 / h_b^4$, $(h_b'/h_b)^2 = (1 - b^2)^2 \cos^2\theta \sin^2\theta / h_b^4$).
+
+\begin{lemma}[Disjoint-support two-mode instability for $p < 0$]\label{lem:2mode}
+Fix $p < 0$. Choose $L := \max(2, \lfloor 16/|p| \rfloor + 1)$ and $\eps := \min(1/4, p^2 / 512)$. For $b \in (0, \eps / (2L))$, define two $\pi$-periodic functions $u_1, u_2 \in H^1_{\mathrm{per},\pi}(\Sph^1)$ by
+\[
+u_1(\theta) := \max\left(1 - \frac{|\pi/2 - \theta|}{L b}, 0\right) \quad (\theta \in [0, \pi]),
+\qquad
+u_2(\theta) := \max(|\cos\theta| - \eps, 0),
+\]
+with $u_1$ extended $\pi$-periodically to $\Sph^1$. Then:
+\begin{enumerate}
+\item $\operatorname{supp}(u_1)$ and $\operatorname{supp}(u_2)$ are disjoint compact subsets of $\Sph^1$ separated by positive distance.
+\item $E_{h_b}[u_1] < 0$ for every $b \in (0, 1)$.
+\item $E_{h_b}[u_2] < 0$ for all sufficiently small $b \in (0, \eps/(2L))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Disjointness.} On $\operatorname{supp}(u_1)$, $|\pi/2 - \theta| \le L b$ (modulo $\pi$), so $|\cos\theta| \le \sin(L b) \le L b < \eps / 2$, whereas on $\operatorname{supp}(u_2)$ we have $|\cos\theta| \ge \eps$. Thus the closed supports are separated by a strictly positive angular gap.
+
+\emph{Tip mode $u_1$.} By fourfold symmetry across quadrants, the kinetic energy of $u_1$ is
+\[
+4 \int_{\pi/2 - L b}^{\pi/2} 2 (u_1')^2\,d\theta = 8 \cdot \frac{1}{(L b)^2} \cdot L b = \frac{8}{L b}.
+\]
+Dropping the nonpositive terms $-2 u_1^2 \le 0$ and $-\frac{p^2}{2}(h_b'/h_b)^2 u_1^2 \le 0$, and substituting $\theta = \pi/2 - b s$ ($s \in [0, L]$), we have $\cos\theta = \sin(b s) \le b s$ and $\sin\theta \le 1$, hence $h_b(\theta)^2 \le b^2(1 + s^2)$. Restricting the integral to $s \in [0, 1] \subset [0, L]$ (since $L \ge 2$), where $u_1(\pi/2 - b s) = 1 - s/L \ge 1 - 1/L \ge 1/2$, gives
+\[
+4 \int_{\pi/2 - L b}^{\pi/2} \left(-|p| \frac{b^2}{h_b^4} u_1^2\right)\,d\theta
+\le -\frac{4|p|}{b} \left(1 - \frac{1}{L}\right)^2 \int_0^1 \frac{ds}{(1 + s^2)^2}
+= -\frac{4|p|}{b} \left(1 - \frac{1}{L}\right)^2 \left(\frac{\pi}{8} + \frac{1}{4}\right).
+\]
+Since $(1 - 1/L)^2 \ge 1/4$ and $\frac{\pi}{8} + \frac{1}{4} > \frac{1}{2}$, we obtain for every $b \in (0, 1)$:
+\[
+E_{h_b}[u_1] < \frac{8}{L b} - \frac{4|p|}{b} \cdot \frac{1}{4} \cdot \frac{1}{2} = \frac{2}{b} \left(\frac{4}{L} - \frac{|p|}{4}\right) < 0,
+\]
+because $L |p| > 16$.
+
+\emph{Bulk mode $u_2$.} Let $A_\eps := \{\theta \in [0, 2\pi] : |\cos\theta| \ge \eps\}$. On $A_\eps$, $u_2 = |\cos\theta| - \eps$ and $(u_2')^2 = \sin^2\theta$, so
+\[
+2(u_2')^2 - 2 u_2^2 = 2(\sin^2\theta - \cos^2\theta) + 4\eps |\cos\theta| - 2\eps^2.
+\]
+On the complement $A_\eps^c = \{|\cos\theta| < \eps\}$, since $\eps \le 1/4$, we have $\sin^2\theta - \cos^2\theta = 1 - 2\cos^2\theta > 7/8 > 0$. Because $\int_0^{2\pi} (\sin^2\theta - \cos^2\theta)\,d\theta = 0$, it follows that $\int_{A_\eps} 2(\sin^2\theta - \cos^2\theta)\,d\theta = -\int_{A_\eps^c} 2(\sin^2\theta - \cos^2\theta)\,d\theta < 0$, and therefore
+\[
+\int_{A_\eps} \big(2(u_2')^2 - 2 u_2^2\big)\,d\theta < 4\eps \int_0^{2\pi} |\cos\theta|\,d\theta = 16\eps.
+\]
+Dropping the nonpositive curvature term $-|p| \frac{\rho_b}{h_b} u_2^2 \le 0$, note that on $A_\eps$ we have $h_b(\theta) \ge \eps > 0$, so $(h_b'/h_b)^2 \to \tan^2\theta$ uniformly on $A_\eps$ as $b \to 0^+$. Hence
+\[
+\limsup_{b \to 0^+} E_{h_b}[u_2] \le 16\eps - \frac{p^2}{2} \int_{A_\eps} \tan^2\theta (|\cos\theta| - \eps)^2\,d\theta.
+\]
+Restricting the integral to the four arcs $|\theta| \le \pi/4$ and $|\theta - \pi| \le \pi/4$ (where $|\cos\theta| \ge 1/\sqrt{2} > 1/2$, so $|\cos\theta| - \eps \ge \frac{1}{2}|\cos\theta|$ since $\eps \le 1/4$) gives
+\[
+\int_{A_\eps} \tan^2\theta (|\cos\theta| - \eps)^2\,d\theta \ge 4 \int_0^{\pi/4} \frac{\sin^2\theta}{\cos^2\theta} \cdot \frac{\cos^2\theta}{4}\,d\theta = \int_0^{\pi/4} \sin^2\theta\,d\theta = \frac{\pi}{8} - \frac{1}{4} > \frac{1}{8}.
+\]
+Therefore
+\[
+\limsup_{b \to 0^+} E_{h_b}[u_2] < 16\eps - \frac{p^2}{16} \le 16 \cdot \frac{p^2}{512} - \frac{p^2}{16} = -\frac{p^2}{32} < 0,
+\]
+so $E_{h_b}[u_2] < 0$ for all sufficiently small $b > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p-neg}]
+For $p \in (1, n)$, Theorem~\ref{thm:boxes} yields boxes $K, L \in \Bbox^n$ strictly violating~\eqref{eq:Lp-BM}; replacing $K, L$ by $K + \delta B_1^n$ and $L + \delta B_1^n$ and convolving their support functions with a tiny smooth even mollifier produces smooth strictly convex bodies in $\Keven^n$ violating~\eqref{eq:Lp-BM}.
+
+Now fix $p < 0$. Choose $b \in (0, \eps/(2L))$ as in Lemma~\ref{lem:2mode} so that $E_{h_b}[u_1] < 0$ and $E_{h_b}[u_2] < 0$ with disjoint compact supports separated by distance $d > 0$. Convolving $u_1$ and $u_2$ with a smooth $\pi$-periodic mollifier supported in $(-\delta, \delta)$ with $\delta < d/4$ produces smooth $\pi$-periodic functions $\tilde u_1, \tilde u_2 \in C^\infty_{\mathrm{per},\pi}(\Sph^1)$ with disjoint supports that converge to $u_1, u_2$ in $H^1(\Sph^1)$ as $\delta \to 0^+$. By continuity of $E_{h_b}$ on $H^1(\Sph^1)$, for sufficiently small $\delta > 0$ we still have $E_{h_b}[\tilde u_1] < 0$ and $E_{h_b}[\tilde u_2] < 0$.
+
+Set $v_j := h_b^{p/2} \tilde u_j \in C^\infty_{\mathrm{per},\pi}(\Sph^1)$ ($j = 1, 2$). Because $\tilde u_1, \tilde u_2$ have disjoint supports, $Q_{h_b}[\alpha v_1 + \beta v_2] = -(1-p)(\alpha^2 E_{h_b}[\tilde u_1] + \beta^2 E_{h_b}[\tilde u_2]) > 0$ for all $(\alpha, \beta) \ne (0, 0)$. Since the linear functional $g_{h_b}$ has codimension at most $1$, there exists a nonzero linear combination $v = \alpha v_1 + \beta v_2 \in C^\infty_{\mathrm{per},\pi}(\Sph^1)$ satisfying $g_{h_b}(v) = 0$ and $Q_{h_b}[v, v] > 0$.
+
+For small $\tau > 0$, let $K_\pm \in \Keven^2$ be the smooth strictly convex origin-symmetric bodies with support functions $h_b \pm \tau v \in C^\infty_+(\Sph^1)$. Then $(K_+ + K_-)/2 = E_b$, and Taylor's theorem gives
+\[
+S_p^{(2)}(K_\pm) = S_p^{(2)}(E_b) \pm \tau g_{h_b}(v) + \frac{\tau^2}{2} Q_{h_b}[v, v] + O(\tau^3)
+= S_p^{(2)}(E_b) + \frac{\tau^2}{2} Q_{h_b}[v, v] + O(\tau^3).
+\]
+Choosing $\tau > 0$ sufficiently small ensures that both $S_p^{(2)}(K_+) > S_p^{(2)}(E_b)$ and $S_p^{(2)}(K_-) > S_p^{(2)}(E_b)$, establishing~\eqref{eq:pneg-fail} for $n = 2$.
+
+For any $n \ge 3$, form the thin cylinders $P_{R,\pm} := K_\pm \times [-R, R]^{n-2} \in \Keven^n$ ($R > 0$), so $(P_{R,+} + P_{R,-})/2 = E_b \times [-R, R]^{n-2}$. By the exact cylinder formula~\eqref{eq:cyl-formula},
+\begin{align*}
+\frac{S_p^{(n)}(P_{R,\pm})}{(2R)^{n-2}} &= S_p^{(2)}(K_\pm) + (n-2)|K_\pm|\, R^{|p|}, \\
+\frac{S_p^{(n)}((P_{R,+} + P_{R,-})/2)}{(2R)^{n-2}} &= S_p^{(2)}(E_b) + (n-2)|E_b|\, R^{|p|}.
+\end{align*}
+Because $|p| > 0$, we have $R^{|p|} \to 0$ as $R \to 0^+$. Hence for sufficiently small $R > 0$,
+\[
+S_p^{(n)}\left(\frac{P_{R,+} + P_{R,-}}{2}\right) < \min\big(S_p^{(n)}(P_{R,+}), S_p^{(n)}(P_{R,-})\big).
+\]
+Smoothing the cylinders slightly preserves this strict inequality in $\Keven^n \cap C^\infty_+$. Raising to the positive power $1/(n-p)$ and adding yields $S_p^{(n)}(P_{R,+} + P_{R,-})^{\frac{1}{n-p}} < S_p^{(n)}(P_{R,+})^{\frac{1}{n-p}} + S_p^{(n)}(P_{R,-})^{\frac{1}{n-p}}$. Combining this with Theorem~\ref{thm:planar-sym} shows that~\eqref{eq:Lp-BM} holds on $\Keven^2$ if and only if $p \in [0, 1]$.
+\end{proof}
+
+\section{Computational and Formal Verification}\label{sec:verification}
+
+Although all four theorems are proved analytically above, every algebraic factorization, regime overlap, rational counterexample, interval bound, and sign check has been independently verified across five machine-checked layers in our public MIT repository:
+\begin{center}
+\texttt{https://github.com/lluiseriksson/lp-surface-area-brunn-minkowski}
+\end{center}
+The five layers are structured as follows:
+\begin{enumerate}
+\item \textbf{Layer~1 (\texttt{verify/verify\_zero\_float.py}, AST $(0, 0, 0)$).} A zero-float exact rational (\texttt{fractions.Fraction}) and rigorous FLINT-Arb ball-arithmetic verifier (80 decimal digits working precision; AST audit confirms zero float literals, zero \texttt{float()} calls, and zero floating-point imports). It certifies seven independent suites:
+\begin{itemize}
+\item \emph{Check~1 (Theorem~\ref{thm:planar-sym}):} Rigorous FLINT-Arb enclosures $p_2 \in [0.726760455265 \pm 1.63\times 10^{-13}] < 73/100 < 92/100 < p_1 \in [0.928203230276 \pm 4.91\times 10^{-13}]$, overlap width $p_1 - p_2 > 1/5$, and rational positivity margins on $[0, 1]$.
+\item \emph{Check~2 (Theorem~\ref{thm:nonsym}, $n = 2$):} Exact rational-vertex Pythagorean $6$-gons with full convexity, Minkowski closure, shoelace-area, and interiority assertions, certifying $S_p((K - K)/2) < S_p(K)$ at $p \in \{1/10, 1/4, 1/2, 3/4, 9/10\}$ (with ratio $< 0.988$ at $p = 1/2$).
+\item \emph{Check~3 (Theorem~\ref{thm:nonsym}, $n \in \{3, 4, 5\}$):} Exact rational hexagonal prisms $K \times [-R, R]^{n-2}$ certifying~\eqref{eq:sym-fail} at $p = 1/4$ ($R = 10000$), $p = 1/2$ ($R = 20$), and $p = 3/4$ ($R = 10$).
+\item \emph{Check~4 (Lemma~\ref{lem:odd-hessian}):} Exact rational identity $4(3-p)/(4-p) - 3 = -p/(4-p)$ and rigorous FLINT-Arb positivity of the Gamma coupling limit~\eqref{eq:Q13-lim} across $p \in \{1/100, 1/10, 1/4, 1/2, 3/4, 9/10, 99/100\}$.
+\item \emph{Check~5 (Theorem~\ref{thm:boxes}):} Exact rational verification of the determinant-lemma factorization~\eqref{eq:box-factor}, pure integer/algebraic $2$-box refutations at $p = -3$ and $p = 3/2$ in $\R^2$, and FLINT-Arb $2$-box refutations in $\R^3$ and $\R^4$.
+\item \emph{Check~6 (Theorem~\ref{thm:p-neg}):} Rigorous FLINT-Arb interval Riemann-sum enclosures ($256$ subintervals per integral) certifying disjoint supports and both $E_{h_b}[u_1] < 0$ and $E_{h_b}[u_2] < 0$ at the parameter tuples $(p, b, L, \eps) = (-1/2, 10^{-4}, 40, 1/50)$, $(-1, 10^{-4}, 20, 1/20)$, and $(-3/2, 10^{-3}, 15, 1/20)$.
+\item \emph{Check~7 (Theorem~\ref{thm:planar-sym} positive sanity checks):} Rigorous FLINT-Arb verification of strict inequality~\eqref{eq:Lp-BM} on square plus diamond and orthogonal rectangles across $p \in \{1/4, 1/2, 3/4, 9/10\}$.
+\end{itemize}
+\item \textbf{Layer~2 (\texttt{verify/hp\_check.py}).} Independent $50$-digit \texttt{mpmath} verification (55 working decimal digits) across five numerical suites, including direct Gauss-Legendre quadrature of smooth odd-perturbed ellipses $K_\eps$ at $p \in \{1/4, 1/2, 3/4\}$ and direct evaluation of $E_{h_b}[u_1], E_{h_b}[u_2]$ at $p \in \{-1/2, -3/2\}$.
+\item \textbf{Layer~3 (\texttt{tests/test\_all.py}).} Automated \texttt{pytest -W error} test suite (13 tests) covering the AST $(0, 0, 0)$ gate, all certificates, and adversarial negative controls (confirming that flipping the inequality sign or violating $p \in [-2, 1]$ or $p \in [0, 1]$ triggers expected assertion failures).
+\item \textbf{Layer~4 (\texttt{lean/LpSurfaceAreaBM.lean}).} Formal verification in Lean~4.36.0 (\texttt{Init}-only, zero external dependencies, compiled with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and axioms strictly contained in $\{\texttt{propext}, \texttt{Quot.sound}\}$) of $21$ core algebraic and arithmetic theorems: the $\psi$-form and Liouville completing-the-square identities, Range~I polynomial positivity on $[0, 9/10]$, the overlap certificate $p_2 < 727/1000 < 928/1000 < p_1$, the quantitative stability convex-combination identity, Sylvester rank-one and Euler kernel invariance, the Gamma numerator identity, Pythagorean triple norm and $6$-gon Minkowski closure and positivity, the Box Hessian eigenvector, instability factorization, matrix-determinant-lemma factorization~\eqref{eq:box-factor}, sum-of-squares factor nonnegativity, exact $p = -3$ and $p = 3/2$ box refutations, and the $p < 0$ tip-energy threshold $16 < L |p|$.
+\item \textbf{Layer~5 (Continuous Integration).} All four computational and formal layers run automatically on GitHub Actions CI.
+\end{enumerate}
+
+\section{The Remaining Open Problem in Higher Dimensions}\label{sec:open}
+
+Together, Theorems~\ref{thm:planar-sym} through~\ref{thm:p-neg} resolve the Brunn-Minkowski inequality~\eqref{eq:Lp-BM} for $L_p$ surface area everywhere except on the single remaining slice
+\[
+n \ge 3, \qquad p \in (0, 1), \qquad K, L \in \Keven^n \setminus \Bbox^n.
+\]
+Two natural obstructions explain why extending Theorem~\ref{thm:planar-sym} to $n \ge 3$ is genuinely harder than the planar case. First, in dimension $n \ge 3$, the surface area measure $dS_K$ is a nonlinear elementary symmetric function $S_{n-1}(D^2 h_K + h_K I)$ of the principal radii of curvature rather than the linear operator $h + h''$; consequently, the second variation of $S_p$ involves mixed discriminant operators coupled to the $h^{1-p}$ weight, which closely parallels the higher-dimensional local log-Brunn-Minkowski operator studied by Colesanti, Livshyts, and Marsiglietti~\cite{CLM2017} and Kolesnikov and Milman~\cite{KolesnikovMilman2022}. Second, our box theorem (Theorem~\ref{thm:boxes}) shows that at $p \in (0, 1)$, the local Hessian on $\Bbox^n$ is strictly positive definite in every dimension $n \ge 3$ with zero degradation in $n$, which provides strong positive evidence in favor of~\eqref{eq:Lp-BM} on $\Keven^n$ for all $n \ge 3$ and $p \in (0, 1)$. Investigating whether a higher-dimensional analogue of our two-regime spectral decomposition (combining a Liouville-weighted Bochner identity near $p = 0$ with a Hilbert-Brunn-Minkowski spectral gap near $p = 1$) settles $\Keven^n$ for $n \ge 3$ is an inviting direction for future work.
+
+\begin{thebibliography}{9}
+
+\bibitem{AIMProblemList}
+K.~J. B\"or\"oczky, G.~Livshyts, and E.~M. Werner,
+\emph{Problem List: Symmetry and Convexity in Geometric Inequalities},
+American Institute of Mathematics (AIM) Workshop, Problem~1.3,
+\url{https://aimpl.org/symconvgeomineq/1/}.
+
+\bibitem{BLYZ2012}
+K.~J. B\"or\"oczky, E.~Lutwak, D.~Yang, and G.~Zhang,
+\emph{The log-Brunn-Minkowski inequality},
+Adv. Math. \textbf{231} (2012), no.~3-4, 1974-1997.
+
+\bibitem{CLM2017}
+A.~Colesanti, G.~V. Livshyts, and A.~Marsiglietti,
+\emph{On the stability of Brunn-Minkowski type inequalities},
+J. Funct. Anal. \textbf{273} (2017), no.~3, 1120-1139.
+
+\bibitem{Gardner2002}
+R.~J. Gardner,
+\emph{The Brunn-Minkowski inequality},
+Bull. Amer. Math. Soc. (N.S.) \textbf{39} (2002), no.~3, 355-405.
+
+\bibitem{KolesnikovMilman2022}
+A.~V. Kolesnikov and E.~Milman,
+\emph{Local $L^p$-Brunn-Minkowski inequalities for $p < 1$},
+Mem. Amer. Math. Soc. \textbf{277} (2022), no.~1360.
+
+\bibitem{Lutwak1993}
+E.~Lutwak,
+\emph{The Brunn-Minkowski-Firey theory. I. Mixed volumes and the Minkowski problem},
+J. Differential Geom. \textbf{38} (1993), no.~1, 131-150.
+
+\bibitem{Schneider2014}
+R.~Schneider,
+\emph{Convex Bodies: The Brunn-Minkowski Theory},
+2nd expanded ed., Encyclopedia of Mathematics and its Applications, vol.~151,
+Cambridge University Press, Cambridge, 2014.
+
+\end{thebibliography}
+
+\end{document}
