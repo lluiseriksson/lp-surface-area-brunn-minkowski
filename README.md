@@ -15,7 +15,7 @@ $S_p(K + L)^{1/(n-p)} \ge S_p(K)^{1/(n-p)} + S_p(L)^{1/(n-p)}$ (AIM Problem List
 3. **Axis-aligned origin-symmetric boxes ($\mathcal{B}_e^n$, all $n \ge 2$):** Exact classification $p \in [-2, 1]$ via a matrix-determinant-lemma factorization of the log-Hessian, with strict inequality away from dilates for $p \in [-2, 1)$ and $(p = 1, n \ge 3)$.
 4. **Origin-symmetric bodies outside $[0, 1]$ ($\mathcal{K}_e^n$, all $n \ge 2$):** Complete refutation for every $p \in (-\infty, 0) \cup (1, n)$ via a disjoint-support two-mode construction on thin ellipses lifted via thin cylinders $K_\pm \times [-R, R]^{n-2}$ ($R \to 0^+$). In particular, the inequality holds on $\mathcal{K}_e^2$ if and only if $p \in [0, 1]$.
 
-The remaining open case is general origin-symmetric bodies in $\mathcal{K}_e^n$ for $n \ge 3$ and $p \in (0, 1)$ beyond axis-aligned boxes.
+The remaining open case is pairs $(K, L) \in \mathcal{K}_e^n \times \mathcal{K}_e^n$ not both in $\mathcal{B}_e^n$, for $n \ge 3$ and $p \in (0, 1)$.
 
 ## Verification Layers
 
